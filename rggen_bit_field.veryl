@@ -33,7 +33,7 @@ pub module rggen_bit_field #(
   i_value          :  input   logic<WIDTH>          = '0   ,
   i_mask           :  input   logic<WIDTH>          = '1   ,
   o_value          :  output  logic<WIDTH>          = _    ,
-  o_value_unmasked:   output  logic<WIDTH>          = _    ,
+  o_value_masked   :  output  logic<WIDTH>          = _    ,
 ) {
   const SW_WRITABLE   : bbool = SW_WRITE_ACTION != rggen_sw_action::WRITE_NONE;
   const SW_READABLE   : bbool = SW_READ_ACTION  != rggen_sw_action::READ_NONE;
@@ -216,23 +216,15 @@ pub module rggen_bit_field #(
   var read_data    : logic<WIDTH>;
 
   always_comb {
-    bit_field_if.value = value;
-    if EXTERNAL_MASK {
-      bit_field_if.read_data  = read_data & i_mask;
-    } else {
-      bit_field_if.read_data  = read_data;
-    }
+    bit_field_if.read_data = read_data;
+    bit_field_if.value     = if EXTERNAL_MASK ? value & i_mask : value;
   }
 
   always_comb {
-    o_write_trigger   = wr_trigger;
-    o_read_trigger    = rd_trigger;
-    o_value_unmasked  = value;
-    if EXTERNAL_MASK {
-      o_value = value & i_mask;
-    } else {
-      o_value = value;
-    }
+    o_write_trigger = wr_trigger;
+    o_read_trigger  = rd_trigger;
+    o_value         = value;
+    o_value_masked  = if EXTERNAL_MASK ? value & i_mask : value;
   }
 
   always_comb {
